@@ -10,6 +10,8 @@
   Claude Code statusline plugin that shows your quota usage, context, tokens, and reset countdowns directly in the terminal.
   <br>
   No API keys. No telemetry. No dependencies. Runs locally.
+  <br>
+  <a href="https://claude-usage-monitor-site.vercel.app">claude-usage-monitor-site.vercel.app</a>
 </p>
 
 <p align="center">
