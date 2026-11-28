@@ -21,7 +21,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
 # og:url and og:image must be absolute, so the deployed address lives here and only here.
-BASE_URL = "https://claude-usage-monitor.vercel.app"
+BASE_URL = "https://claude-usage-monitor-site.vercel.app"
 
 WIDE = 120
 NARROW = 42  # phones get the tool's own narrow-terminal output
