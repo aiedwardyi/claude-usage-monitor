@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>claude-usage-monitor</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { display: flex; flex-direction: column; justify-content: center; padding: 0 80px; }
+  .og-name { font-size: 68px; font-weight: 600; line-height: 1.05; letter-spacing: -0.025em; margin: 0; }
+  .og-tag { font-size: 30px; color: var(--gray); margin: 18px 0 0; }
+  .og-term { margin-top: 56px; padding: 30px 34px; overflow: hidden; }
+  .og-term .term-out { font-size: 21px; }
+</style>
+</head>
+<body>
+<p class="og-name">claude-usage-monitor</p>
+<p class="og-tag">See your Claude Code limits before you hit them.</p>
+<div class="term og-term"><!-- render:og-term --><pre class="term-out is-active"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> 28% <span aria-hidden="true">│</span> ↑410k ↓96k <span aria-hidden="true">│</span> 5h: <span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> <span class="ye">25%</span> <span class="dim">(1h18m)</span> <span aria-hidden="true">│</span> 7d: <span class="gr"><span aria-hidden="true">▰▰▱▱▱</span></span> <span class="gr">34%</span> <span class="dim">(4d2h)</span> <span aria-hidden="true">│</span> <span class="dim">3h42m</span></pre><!-- /render:og-term --></div>
+</body>
+</html>
