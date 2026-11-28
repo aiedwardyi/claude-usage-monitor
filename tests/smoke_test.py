@@ -1369,6 +1369,25 @@ def test_failed_fetch_backs_off():
             raise AssertionError("an old failure must allow a retry, and record it")
 
 
+def test_site_install_tag_matches_release():
+    # A release that bumps install.sh and the README must rerun python site/render.py.
+    import re
+
+    pin = re.compile(r"raw\.githubusercontent\.com/[^/\s]+/[^/\s]+/([^/\s]+)/install\.(?:ps1|sh)")
+    ref = re.search(
+        r'REF="\$\{CLAUDE_USAGE_MONITOR_REF:-([^}]+)\}"', INSTALL_SH.read_text(encoding="utf-8")
+    ).group(1)
+    readme = pin.findall((ROOT / "README.md").read_text(encoding="utf-8"))
+    page = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    site = pin.findall(re.sub(r"<[^>]+>", "", page))
+    if len(site) != 2 or len(readme) != 2:
+        raise AssertionError(f"expected both one-liners pinned\nREADME: {readme}\nsite: {site}")
+    if set(readme) != {ref} or set(site) != {ref}:
+        raise AssertionError(
+            f"install tag drift: install.sh REF={ref}, README={readme}, site/index.html={site}"
+        )
+
+
 def main():
     smoke_statusline_py()
     smoke_max_width_invalid()
@@ -1393,6 +1412,7 @@ def main():
     test_width_follows_the_real_terminal()
     test_missing_5h_window_hides_its_gauge()
     test_failed_fetch_backs_off()
+    test_site_install_tag_matches_release()
     print("smoke tests passed")
 
 
