@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claude-usage-monitor - Claude Code usage in your statusline</title>
+<meta name="description" content="A Claude Code statusline plugin that shows your quota usage, context, tokens and reset countdowns directly in the terminal. No API keys, no telemetry, no dependencies.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c0c0d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="claude-usage-monitor">
+<meta property="og:description" content="A Claude Code statusline plugin that shows your quota usage, context, tokens and reset countdowns directly in the terminal.">
+<!-- render:meta -->
+<meta property="og:url" content="https://claude-usage-monitor.vercel.app/">
+<meta property="og:image" content="https://claude-usage-monitor.vercel.app/og.png">
+<!-- /render:meta -->
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A two-line Claude Code statusline with the model, project and branch, context left, token counts, and 5-hour and 7-day quota bars.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/site-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+  document.documentElement.classList.add("js");
+  document.documentElement.dataset.os = /Win/.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent) ? "win" : "unix";
+</script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap bar">
+    <span class="wordmark">claude-usage-monitor</span>
+    <a href="https://github.com/aiedwardyi/claude-usage-monitor">Star on GitHub</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>See your Claude Code limits before you hit them.</h1>
+    <p class="lede">A statusline plugin that shows your 5-hour and 7-day quota, context, tokens and reset countdowns, right in the terminal.</p>
+
+    <div class="install">
+      <div class="install-bar">
+        <div class="tabs" role="tablist" aria-label="Install command">
+          <button type="button" role="tab" id="tab-win" data-os="win" aria-controls="panel-win">Windows (PowerShell)</button>
+          <button type="button" role="tab" id="tab-unix" data-os="unix" aria-controls="panel-unix">macOS / Linux</button>
+        </div>
+        <button type="button" class="copy">Copy</button>
+      </div>
+      <div class="panels">
+        <div class="panel" id="panel-win">
+          <p class="panel-label">Windows (PowerShell)</p>
+          <pre><code><!-- render:install-win -->irm https://raw.githubusercontent.com/<wbr>aiedwardyi/<wbr>claude-usage-monitor/<wbr>v0.2.2/<wbr>install.ps1 | iex<!-- /render:install-win --></code></pre>
+        </div>
+        <div class="panel" id="panel-unix">
+          <p class="panel-label">macOS / Linux</p>
+          <pre><code><!-- render:install-unix -->curl -fsSL https://raw.githubusercontent.com/<wbr>aiedwardyi/<wbr>claude-usage-monitor/<wbr>v0.2.2/<wbr>install.sh | bash<!-- /render:install-unix --></code></pre>
+        </div>
+      </div>
+    </div>
+    <p class="after">Then restart Claude Code.</p>
+    <p class="sr-only" id="copy-status" aria-live="polite"></p>
+
+    <figure class="showcase" aria-label="Example statusline">
+      <div class="term">
+        <div class="screen"><!-- render:hero -->
+<pre class="term-out is-active" data-state="healthy" data-width="wide"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="gr"><span aria-hidden="true">▰▰▰▰▰</span></span> 94% <span aria-hidden="true">│</span> ↑24k ↓6k <span aria-hidden="true">│</span> 5h: <span class="gr"><span aria-hidden="true">▰▰▰▰▰</span></span> <span class="gr">92%</span> <span class="dim">(4h48m)</span> <span aria-hidden="true">│</span> 7d: <span class="gr"><span aria-hidden="true">▰▰▱▱▱</span></span> <span class="gr">48%</span> <span class="dim">(4d6h)</span> <span aria-hidden="true">│</span> <span class="dim">12m0s</span></pre>
+<pre class="term-out is-active" data-state="healthy" data-width="narrow"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="gr"><span aria-hidden="true">▰▰▰▰▰</span></span> 94% <span aria-hidden="true">│</span> 5h: <span class="gr"><span aria-hidden="true">▰▰▰▰▰</span></span> <span class="gr">92%</span> <span aria-hidden="true">│</span> 7d: <span class="gr"><span aria-hidden="true">▰▰▱▱▱</span></span> <span class="gr">48%</span></pre>
+<pre class="term-out" data-state="moderate" data-width="wide"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> 28% <span aria-hidden="true">│</span> ↑410k ↓96k <span aria-hidden="true">│</span> 5h: <span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> <span class="ye">25%</span> <span class="dim">(1h18m)</span> <span aria-hidden="true">│</span> 7d: <span class="gr"><span aria-hidden="true">▰▰▱▱▱</span></span> <span class="gr">34%</span> <span class="dim">(4d2h)</span> <span aria-hidden="true">│</span> <span class="dim">3h42m</span></pre>
+<pre class="term-out" data-state="moderate" data-width="narrow"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> 28% <span aria-hidden="true">│</span> 5h: <span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> <span class="ye">25%</span> <span aria-hidden="true">│</span> 7d: <span class="gr"><span aria-hidden="true">▰▰▱▱▱</span></span> <span class="gr">34%</span></pre>
+<pre class="term-out" data-state="critical" data-width="wide"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="re"><span aria-hidden="true">▱▱▱▱▱</span></span> 8% <span aria-hidden="true">│</span> ↑780k ↓150k <span aria-hidden="true">│</span> 5h: <span class="re"><span aria-hidden="true">▱▱▱▱▱</span></span> <span class="re">6%</span> <span class="dim">(8m)</span> <span aria-hidden="true">│</span> 7d: <span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> <span class="ye">26%</span> <span class="dim">(4d1h)</span> <span aria-hidden="true">│</span> <span class="dim">4h52m</span></pre>
+<pre class="term-out" data-state="critical" data-width="narrow"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="re"><span aria-hidden="true">▱▱▱▱▱</span></span> 8% <span aria-hidden="true">│</span> 5h: <span class="re"><span aria-hidden="true">▱▱▱▱▱</span></span> <span class="re">6%</span> <span aria-hidden="true">│</span> 7d: <span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> <span class="ye">26%</span></pre>
+<!-- /render:hero --></div>
+      </div>
+      <div class="states" role="group" aria-label="Example session">
+        <button type="button" data-state="healthy" aria-pressed="true">Plenty left</button>
+        <button type="button" data-state="moderate" aria-pressed="false">Running low</button>
+        <button type="button" data-state="critical" aria-pressed="false">Almost out</button>
+      </div>
+    </figure>
+  </section>
+
+  <section class="section" id="what-it-shows">
+    <div class="wrap">
+      <h2>What it shows</h2>
+      <p class="intro">Two lines, updated each time Claude Code refreshes its statusline.</p>
+      <dl class="rows segments">
+        <div><dt><!-- render:seg-model --><span class="cy">◆ Opus</span><!-- /render:seg-model --></dt><dd>Active model</dd></div>
+        <div><dt><!-- render:seg-project -->my-project/main<!-- /render:seg-project --></dt><dd>Project name and git branch</dd></div>
+        <div><dt><!-- render:seg-context --><span class="gr"><span aria-hidden="true">▰▰▰▰▱</span></span> 75%<!-- /render:seg-context --></dt><dd>Context window remaining</dd></div>
+        <div><dt><!-- render:seg-tokens -->↑50k ↓12k<!-- /render:seg-tokens --></dt><dd>Input and output tokens</dd></div>
+        <div><dt><!-- render:seg-5h -->5h: <span class="gr"><span aria-hidden="true">▰▰▰▰▱</span></span> <span class="gr">80%</span> <span class="dim">(1h55m)</span><!-- /render:seg-5h --></dt><dd>5-hour quota remaining, with reset countdown</dd></div>
+        <div><dt><!-- render:seg-7d -->7d: <span class="gr"><span aria-hidden="true">▰▰▱▱▱</span></span> <span class="gr">34%</span> <span class="dim">(2d5h)</span><!-- /render:seg-7d --></dt><dd>7-day quota remaining, with reset countdown</dd></div>
+        <div><dt><!-- render:seg-duration --><span class="dim">2m0s</span><!-- /render:seg-duration --></dt><dd>Session duration</dd></div>
+      </dl>
+
+      <h3>Color</h3>
+      <p>Bars show what is left, like a fuel gauge. The color follows how much you have used.</p>
+      <ul class="legend">
+        <li><span class="sample"><!-- render:legend-green --><span class="gr"><span aria-hidden="true">▰▰▰▰▱</span></span> 75%<!-- /render:legend-green --></span><span>Under 70% used</span></li>
+        <li><span class="sample"><!-- render:legend-yellow --><span class="ye"><span aria-hidden="true">▰▱▱▱▱</span></span> 20%<!-- /render:legend-yellow --></span><span>70 to 89% used</span></li>
+        <li><span class="sample"><!-- render:legend-red --><span class="re"><span aria-hidden="true">▱▱▱▱▱</span></span> 5%<!-- /render:legend-red --></span><span>90% or more used</span></li>
+      </ul>
+      <p class="note">Set <code>CQB_REMAINING=0</code> to show used % instead.</p>
+    </div>
+  </section>
+
+  <section class="section" id="security">
+    <div class="wrap">
+      <h2>Trust and security</h2>
+      <p class="intro">No API keys. No telemetry. No dependencies. Runs locally.</p>
+      <dl class="rows facts">
+        <div><dt>Reads</dt><dd>Session JSON from Claude Code on stdin, and your OAuth token from <code>~/.claude/.credentials.json</code> (on macOS, the login Keychain if it is not there), unless <code>CLAUDE_CODE_OAUTH_TOKEN</code> is set.</dd></div>
+        <div><dt>Runs</dt><dd><code>git rev-parse --abbrev-ref HEAD</code> for the branch name, and on macOS, <code>security find-generic-password</code> to read the token from the Keychain.</dd></div>
+        <div><dt>Writes</dt><dd><code>claude-sl-usage-&lt;hash&gt;.json</code> and a matching <code>.lock</code> in your system temp directory, plus <code>.err</code> after a failed fetch.</dd></div>
+        <div><dt>Calls</dt><dd><code>https://api.anthropic.com/<wbr>api/<wbr>oauth/<wbr>usage</code> over HTTPS. The result is cached for 5 minutes.</dd></div>
+        <div><dt>Installs</dt><dd>Its launcher into a folder under <code>~/.claude/plugins/</code>, and points <code>~/.claude/settings.json</code> at it after backing that file up to <code>settings.json.bak</code>.</dd></div>
+      </dl>
+      <p>It does not install dependencies, collect telemetry, or send any local data besides the usage API call.</p>
+      <p class="links"><a href="https://github.com/aiedwardyi/claude-usage-monitor/blob/main/SECURITY.md">Read SECURITY.md</a><a href="https://github.com/aiedwardyi/claude-usage-monitor#prefer-to-audit-first">Audit the code before you install</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="requirements">
+    <div class="wrap">
+      <h2>Requirements</h2>
+      <p class="intro">Claude Code with an active subscription and an OAuth login. With an API-key login, the quota shows <code>no token</code>.</p>
+      <table>
+        <thead><tr><th scope="col">Platform</th><th scope="col">Needs</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Windows 10 / 11</th><td>Python 3.10+. No Git Bash needed.</td><td>Tested</td></tr>
+          <tr><th scope="row">macOS</th><td>Python 3.10+ and bash</td><td>Tested in CI</td></tr>
+          <tr><th scope="row">Linux</th><td>Python 3.10+ and bash</td><td>Tested in CI</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Any of <code>python3</code>, <code>python</code> or <code>py -3</code> works. No Python packages needed.</p>
+      <p class="note">The README covers <a href="https://github.com/aiedwardyi/claude-usage-monitor#manual-install">manual install</a>, <a href="https://github.com/aiedwardyi/claude-usage-monitor#uninstall">uninstall</a> and <a href="https://github.com/aiedwardyi/claude-usage-monitor#troubleshooting">troubleshooting</a>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="customize">
+    <div class="wrap">
+      <h2>Customize</h2>
+      <p class="intro">Every segment can be turned on or off with an environment variable. Set them in your shell profile or in the <code>env</code> block of <code>~/.claude/settings.json</code>.</p>
+
+      <div class="preset">
+        <h3>Maximal</h3>
+        <p>Adds the pace indicator, context size and session cost.</p>
+        <div class="term"><!-- render:preset-maximal --><pre class="term-out is-active"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="gr"><span aria-hidden="true">▰▰▰▰▱</span></span> 75% of 1M <span aria-hidden="true">│</span> ↑50k ↓12k <span aria-hidden="true">│</span> 5h: <span class="gr"><span aria-hidden="true">▰▰▰▰▱</span></span> <span class="gr">78%</span> <span class="gr">+52%</span> <span class="dim">(1h18m)</span> <span aria-hidden="true">│</span> 7d: <span class="gr"><span aria-hidden="true">▰▰▰▱▱</span></span> <span class="gr">66%</span> <span class="gr">+24%</span> <span class="dim">(2d22h)</span> <span aria-hidden="true">│</span> <span class="dim">$0.05</span> <span aria-hidden="true">│</span> <span class="dim">2m0s</span></pre><!-- /render:preset-maximal --></div>
+        <pre class="code"><code>{ "env": { "CQB_PACE": "1", "CQB_CONTEXT_SIZE": "1", "CQB_COST": "1" } }</code></pre>
+      </div>
+
+      <div class="preset">
+        <h3>Minimal</h3>
+        <p>Hides token counts, reset countdowns and session duration.</p>
+        <div class="term"><!-- render:preset-minimal --><pre class="term-out is-active"><span class="cy">◆ Opus</span> <span aria-hidden="true">│</span> my-project/main
+<span class="gr"><span aria-hidden="true">▰▰▰▰▱</span></span> 75% <span aria-hidden="true">│</span> 5h: <span class="gr"><span aria-hidden="true">▰▰▰▰▱</span></span> <span class="gr">78%</span> <span aria-hidden="true">│</span> 7d: <span class="gr"><span aria-hidden="true">▰▰▰▱▱</span></span> <span class="gr">66%</span></pre><!-- /render:preset-minimal --></div>
+        <pre class="code"><code>{ "env": { "CQB_TOKENS": "0", "CQB_RESET": "0", "CQB_DURATION": "0" } }</code></pre>
+      </div>
+
+      <details class="env">
+        <summary>All environment variables</summary>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+            <tbody><!-- render:env-table -->
+<tr><td><code>CQB_TOKENS</code></td><td><code>1</code></td><td>Show token counts</td></tr>
+<tr><td><code>CQB_RESET</code></td><td><code>1</code></td><td>Show reset countdowns</td></tr>
+<tr><td><code>CQB_DURATION</code></td><td><code>1</code></td><td>Show session duration</td></tr>
+<tr><td><code>CQB_BRANCH</code></td><td><code>1</code></td><td>Show git branch</td></tr>
+<tr><td><code>CQB_CONTEXT_SIZE</code></td><td><code>0</code></td><td>Show context size label such as <code>of 1M</code></td></tr>
+<tr><td><code>CQB_PACE</code></td><td><code>0</code></td><td>Show pacing indicator</td></tr>
+<tr><td><code>CQB_COST</code></td><td><code>0</code></td><td>Show session cost</td></tr>
+<tr><td><code>CQB_REMAINING</code></td><td><code>1</code></td><td>Show remaining % (fuel gauge) for all gauges; set <code>0</code> for used %</td></tr>
+<tr><td><code>CQB_BAR</code></td><td><code>1</code></td><td>Show visual progress bar next to 5h/7d quotas</td></tr>
+<tr><td><code>CQB_EMAIL</code></td><td><code>0</code></td><td>Show the logged-in account email (Anthropic OAuth logins only; blank for API-key logins)</td></tr>
+<tr><td><code>CQB_MAX_WIDTH</code></td><td>terminal width</td><td>Max status line width; defaults to your terminal's, or 80 on Claude Code older than v2.1.153. Low-priority segments (tokens, duration) drop when the line overflows</td></tr>
+<!-- /render:env-table --></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-row">
+      <nav aria-label="Project"><a href="https://github.com/aiedwardyi/claude-usage-monitor">GitHub</a><a href="https://github.com/aiedwardyi/claude-usage-monitor/issues">Issues</a><a href="https://github.com/aiedwardyi/claude-usage-monitor/blob/main/LICENSE">MIT license</a></nav>
+      <p>From <a href="https://github.com/aiedwardyi">Edward Yi</a>, creator of <a href="https://getwink.dev">Wink</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
