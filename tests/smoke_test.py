@@ -399,6 +399,63 @@ def smoke_windows_install_pipe():
             pass
 
 
+def _run_piped_installer(shell, download_stub, after):
+    # A sandboxed USERPROFILE keeps the default install away from the real ~/.claude.
+    with tempfile.TemporaryDirectory() as tmp:
+        script = str(INSTALL_PS1).replace("'", "''")
+        env = {**os.environ, "USERPROFILE": tmp, "HOME": tmp}
+        return subprocess.run(
+            [
+                shell,
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                f"function Invoke-WebRequest {{ param($Uri, $OutFile) {download_stub} }}; "
+                f"$s = Get-Content -Raw -LiteralPath '{script}'; {after}",
+            ],
+            text=True,
+            capture_output=True,
+            cwd=tmp,
+            env=env,
+            timeout=60,
+        )
+
+
+def test_piped_install_keeps_the_window_open():
+    if os.name != "nt":
+        return
+
+    root = str(ROOT).replace("'", "''")
+    stub = f"Copy-Item -LiteralPath (Join-Path '{root}' ($Uri -split '/')[-1]) $OutFile"
+    for shell in filter(shutil.which, ("powershell", "pwsh")):
+        proc = _run_piped_installer(
+            shell, stub, "$s | Invoke-Expression; \"still open, EAP=$ErrorActionPreference\""
+        )
+        assert_ok(proc, f"piped install.ps1 on {shell}")
+        assert_contains(proc.stdout, "Next step: restart Claude Code.", f"{shell} success message")
+        assert_contains(proc.stdout, "still open, EAP=Continue", f"{shell} session after install")
+
+
+def test_piped_install_reports_failure():
+    if os.name != "nt":
+        return
+
+    stubs = {
+        "installer exits 1": "Set-Content -LiteralPath $OutFile 'raise SystemExit(1)'",
+        "download fails": "throw 'simulated 404'",
+    }
+    for shell in filter(shutil.which, ("powershell", "pwsh")):
+        for label, stub in stubs.items():
+            proc = _run_piped_installer(
+                shell, stub, "try { $s | Invoke-Expression } catch { \"still open: $_\" }"
+            )
+            assert_contains(proc.stdout, "still open: Install failed", f"{shell}, {label}")
+
+            proc = _run_piped_installer(shell, stub, "$s | Invoke-Expression")
+            if proc.returncode == 0:
+                raise AssertionError(f"{shell}, {label}: failed install exited 0")
+
+
 def smoke_build_status_command():
     # build_status_command picks the form written into settings.json:
     #   - posix: always `bash <shell-quoted-path-to-statusline.sh>`
@@ -1398,6 +1455,8 @@ def main():
     smoke_unix_install_wrapper()
     smoke_windows_install_wrapper()
     smoke_windows_install_pipe()
+    test_piped_install_keeps_the_window_open()
+    test_piped_install_reports_failure()
     smoke_build_status_command()
     smoke_windows_python_command_unsafe_path_guard()
     test_bash_probe_consults_the_installed_script()
