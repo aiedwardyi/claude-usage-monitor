@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.3
+
+### Fixed
+- The Windows `irm ... | iex` install no longer closes the PowerShell window when it finishes. `exit` under `iex` ends the caller's shell, so the success message was never readable. A failed install now says `Install failed: ...` and leaves the window open; running `install.ps1` as a file still returns a failure code (#40)
+
 ## v0.2.2
 
 ### Fixed
