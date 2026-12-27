@@ -71,6 +71,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .wordmark { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
 .bar a { font-size: 15px; }
+.star-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
+.star-label { text-decoration: underline; text-decoration-color: rgb(236 235 232 / 0.35); }
+.star-link:hover .star-label { text-decoration-color: currentColor; }
+.star-count { color: var(--gray); font-variant-numeric: tabular-nums; }
+.star {
+  flex: none; fill: rgb(255 197 61 / 0); stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  transition: fill 0.25s ease-out, stroke 0.25s ease-out, transform 0.25s ease-out;
+}
+.star-link:is(:focus-visible, :active) .star { fill: #ffc53d; stroke: #eda51b; transform: scale(1.15); }
+@media (hover: hover) {
+  .star-link:hover .star {
+    fill: #ffc53d; stroke: #eda51b; transform: scale(1.15);
+    transition-timing-function: ease-out, ease-out, cubic-bezier(0.3, 3.9, 0.5, 1);
+  }
+}
 
 /* Hero */
 
@@ -218,6 +233,8 @@ tbody th { font-weight: 500; }
 }
 
 @media (max-width: 520px) {
+  .bar { gap: 12px; }
+  .star-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .rows { grid-template-columns: 1fr; }
   .rows > div { grid-template-columns: 1fr; row-gap: 2px; }
   .legend { grid-template-columns: 1fr; gap: 0; }
@@ -233,4 +250,5 @@ tbody th { font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {
   .term-out, .term-out.is-active { transition: none; }
+  .star { transition: none; transform: none !important; }
 }

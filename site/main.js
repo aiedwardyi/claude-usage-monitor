@@ -27,6 +27,12 @@
   }
   select(root.dataset.os === "win" ? "win" : "unix");
 
+  // The count in the HTML is the fallback when GitHub is unreachable or rate limited.
+  fetch("https://api.github.com/repos/aiedwardyi/claude-usage-monitor")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((repo) => { document.getElementById("stars").textContent = repo.stargazers_count.toLocaleString("en-US"); })
+    .catch(() => {});
+
   const copy = document.querySelector(".copy");
   const status = document.getElementById("copy-status");
   let reset;
